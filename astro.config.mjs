@@ -6,7 +6,11 @@ import sitemap from "@astrojs/sitemap";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://champions.greensoftware.foundation",
   integrations: [react(), tailwind({
     applyBaseStyles: false
-  }), sitemap()]
+  }), sitemap()],
+  image: {
+    domains: ["github.com", "avatars.githubusercontent.com"],
+  },
 });

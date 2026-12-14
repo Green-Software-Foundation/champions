@@ -2,8 +2,8 @@ type Activity = {
   contributionType: ContributionType;
   linkedGSFProject: string;
   subtype?: string;
-  dateFrom: Date;
-  dateTo?: Date;
+  dateFrom: Date | string;
+  dateTo?: Date | string;
   title: string;
   subtitle?: string;
   description?: string;
@@ -35,7 +35,6 @@ type Champion = {
     website?: string;
     github?: string;
   };
-  notes?: string;
   activities: Activity[];
 };
 

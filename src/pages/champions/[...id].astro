@@ -1,18 +1,18 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "@/layouts/layout.astro";
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon";
 import { Separator } from "@/components/ui/separator";
 import type { Activity } from "types";
 import ActivitiyCard from "@/components/ActivityCard.astro";
-import type { CollectionEntry } from "astro:content";
 import Button from "@/components/ui/button.astro";
+import {
+  loadPublishableChampions,
+  type ChampionRecord,
+} from "@/lib/champions";
 
 export async function getStaticPaths() {
-  const champions = await getCollection("champions", ({ data }) => {
-    return data.social.github && data.activities && data.activities.length > 0;
-  });
+  const champions = loadPublishableChampions();
 
   return champions.map((champion) => ({
     params: { id: champion.id },
@@ -21,27 +21,24 @@ export async function getStaticPaths() {
 }
 
 interface Props {
-  champion: CollectionEntry<"champions">;
+  champion: ChampionRecord;
 }
 
 const { champion }: Props = Astro.props;
 const {
   id,
-  data: {
-    firstName,
-    lastName,
-    role,
-    organization,
-    languages,
-    pronoun,
-    city,
-    country,
-    bio,
-    type,
-    social: { twitter, linkedin, github, website },
-    activities,
-    notes,
-  },
+  firstName,
+  lastName,
+  role,
+  organization,
+  languages,
+  pronoun,
+  city,
+  country,
+  bio,
+  type,
+  social: { twitter, linkedin, github, website } = {},
+  activities,
 } = champion;
 const activitiesByYear = activities?.reduce((acc, activity) => {
   const date = new Date(activity.dateFrom);
@@ -64,14 +61,14 @@ type ContributionIcon = {
 };
 
 const contributionIcon: ContributionIcon = {
-  speaking: "microphone-fill",
-  writing: "pencil-fill",
-  organizing: "calendar-fill",
-  mentoring: "users-three-fill",
-  hosting: "house-line-fill",
-  "gsf contribution": "tree-fill",
-  "gsf project leadership": "star-fill",
-  "oss contribution": "code-fill",
+  speaking: "microphone",
+  writing: "pencil",
+  organizing: "calendar",
+  mentoring: "users",
+  hosting: "house",
+  "gsf contribution": "tree",
+  "gsf project leadership": "star",
+  "oss contribution": "code",
 };
 ---
 
@@ -87,8 +84,7 @@ const contributionIcon: ContributionIcon = {
       additionalStyles="self-center md:self-start self-"
     >
       <Icon
-        pack="ph"
-        name="arrow-left-bold"
+        name="arrow-left"
         class="w-4 h-4 inline-block mr-2"
       />
        Back to Champions Directory
@@ -187,7 +183,7 @@ const contributionIcon: ContributionIcon = {
           {
             github && (
               <a href={` https://github.com/${github}`} aria-label={`${firstName} ${lastName} GitHub profile`}>
-                <Icon name="mdi:github" class="w-8 h-8 text-primary-default" />
+                <Icon name="github" class="w-8 h-8 text-primary-default" />
               </a>
             )
           }
@@ -197,7 +193,7 @@ const contributionIcon: ContributionIcon = {
               <a href={`https://twitter.com/${twitter}`}
                 aria-label={`${firstName} ${lastName} Twitter profile`}
               >
-                <Icon name="mdi:twitter" class="w-8 h-8 text-primary-default" />
+                <Icon name="twitter" class="w-8 h-8 text-primary-default" />
               </a>
             )
           }
@@ -207,7 +203,7 @@ const contributionIcon: ContributionIcon = {
                 aria-label={`${firstName} ${lastName} LinkedIn profile`}
               >
                 <Icon
-                  name="mdi:linkedin"
+                  name="linkedin"
                   class="w-8 h-8 text-primary-default"
                 />
               </a>
@@ -218,7 +214,7 @@ const contributionIcon: ContributionIcon = {
               <a href={website}
                 aria-label={`${firstName} ${lastName} personal website`}
               >
-                <Icon name="mdi:web" class="w-8 h-8 text-primary-default" />
+                <Icon name="web" class="w-8 h-8 text-primary-default" />
               </a>
             )
           }
@@ -270,11 +266,10 @@ const contributionIcon: ContributionIcon = {
                                 <div class="flex gap-3 flex-wrap  mb-4">
                                   <span class="px-2 py-1 bg-accent-light text-accent-darker font-black text-sm uppercase tracking-wider rounded-lg inline-flex items-center gap-2">
                                     <Icon
-                                      pack="ph"
                                       name={
                                         contributionIcon[
                                           activity.contributionType.toLocaleLowerCase()
-                                        ]
+                                        ] || "star"
                                       }
                                       class="w-4 h-4 inline-block"
                                     />
@@ -300,23 +295,6 @@ const contributionIcon: ContributionIcon = {
                   </div>
                 ))}
             </div>
-          )
-        }
-        {
-          notes && (
-            <>
-              <>
-                <div class="my-10">
-                  <Separator className=" bg-gray-separator" />
-                </div>
-                <div>
-                  <h1 class="text-2xl text-primary-default font-bold">
-                    Other notes
-                  </h1>
-                  {notes}
-                </div>
-              </>
-            </>
           )
         }
       </div>

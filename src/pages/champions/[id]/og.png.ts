@@ -1,12 +1,16 @@
-import { getCollection, type CollectionEntry } from "astro:content";
 import { ImageResponse } from "@vercel/og";
 import ogBg from "@/assets/og-bg.png";
+import {
+  loadPublishableChampions,
+  type ChampionRecord,
+} from "@/lib/champions";
 
 import fs from "fs";
 import path from "path";
+
 interface Props {
-  params: { slug: string };
-  props: { champion: CollectionEntry<"champions"> };
+  params: { id: string };
+  props: { champion: ChampionRecord };
 }
 
 export async function GET({ props }: Props) {
@@ -56,7 +60,7 @@ export async function GET({ props }: Props) {
                       type: "img",
                       props: {
                         src: `https://github.com/${
-                          champion?.data?.social?.github || "not-found"
+                          champion?.social?.github || "not-found"
                         }.png`,
                         tw: "w-64 h-64 rounded-full mb-4",
                       },
@@ -64,7 +68,7 @@ export async function GET({ props }: Props) {
                     {
                       type: "h1",
                       props: {
-                        children: `${champion.data.firstName} ${champion.data.lastName}`,
+                        children: `${champion.firstName} ${champion.lastName}`,
                         tw: "text-5xl font-bold text-white m-0",
                         style: {
                           fontFamily: "Nunito",
@@ -74,7 +78,7 @@ export async function GET({ props }: Props) {
                     {
                       type: "p",
                       props: {
-                        children: champion.data.role,
+                        children: champion.role,
                         tw: "text-xl text-white m-0",
                         style: {
                           fontFamily: "Nunito",
@@ -84,7 +88,7 @@ export async function GET({ props }: Props) {
                     {
                       type: "p",
                       props: {
-                        children: champion.data.organization,
+                        children: champion.organization,
                         tw: "text-lg text-white m-0 opacity-70",
                         style: {
                           fontFamily: "Nunito",
@@ -124,11 +128,8 @@ export async function GET({ props }: Props) {
   });
 }
 
-// to generate an image for each blog posts in a collection
 export async function getStaticPaths() {
-  const champions = await getCollection("champions", ({ data }) => {
-    return data.social.github && data.activities && data.activities.length > 0;
-  });
+  const champions = loadPublishableChampions();
   return champions.map((champion) => ({
     params: { id: champion.id },
     props: { champion },
