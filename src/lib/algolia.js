@@ -70,12 +70,19 @@ const facetAttributes = [
   "activities.linkedGSFProject",
 ];
 
+// Match previous directory order (A→Z by name), not activity-count ranking
+const customRanking = ["asc(firstName)", "asc(lastName)"];
+
 index
-  .setSettings({ attributesForFaceting: facetAttributes })
+  .setSettings({
+    attributesForFaceting: facetAttributes,
+    customRanking,
+  })
+  .then(({ taskID }) => index.waitTask(taskID))
   .then(() => index.replaceAllObjects(data))
   .then(() => {
     console.log(
-      `Algolia: imported ${data.length} champions into ${appId}/Champions (facets: ${facetAttributes.join(", ")})`
+      `Algolia: imported ${data.length} champions into ${appId}/Champions (facets: ${facetAttributes.join(", ")}; ranking: ${customRanking.join(", ")})`
     );
   })
   .catch((err) => {
