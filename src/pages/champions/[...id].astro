@@ -1,6 +1,5 @@
 ---
 import Layout from "@/layouts/layout.astro";
-import { Image } from "astro:assets";
 import { Icon } from "astro-icon";
 import { Separator } from "@/components/ui/separator";
 import type { Activity } from "types";
@@ -104,14 +103,15 @@ const contributionIcon: ContributionIcon = {
           >
           </div>
           <div class="relative">
-            <Image
+            <img
               class="rounded-full relative z-10 w-full max-w-[232px]"
               src={github
                 ? `https://github.com/${github}.png`
                 : "/assets/not-found-avatar.png"}
-              width={232}
-              height={232}
+              width="232"
+              height="232"
               alt={`${firstName} ${lastName} profile picture`}
+              onerror="this.onerror=null;this.src='/assets/not-found-avatar.png'"
             />
             {
               isExpert && (
