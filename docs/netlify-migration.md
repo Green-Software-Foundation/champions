@@ -20,10 +20,9 @@ This site previously deployed via GitHub Pages ([`.github/workflows/deploy.yml`]
 | `NOTION_ACTIVITIES_DATABASE_ID` | Activities database UUID |
 | `NOTION_PROFILES_DATA_SOURCE_ID` | Optional override for Notion data source |
 | `NOTION_ACTIVITIES_DATA_SOURCE_ID` | Optional override for Notion data source |
-| `ALGOLIA_APP_ID` | Algolia app (must match `PUBLIC_ALGOLIA_APP_ID`) |
-| `ALGOLIA_WRITE_API_KEY` | Admin/write key for index sync |
-| `PUBLIC_ALGOLIA_APP_ID` | Browser InstantSearch app id (required) |
-| `PUBLIC_ALGOLIA_SEARCH_KEY` | Browser search-only API key (required; never use the write key) |
+| `ALGOLIA_APP_ID` | Algolia app id (build sync + InstantSearch) |
+| `ALGOLIA_SEARCH_ONLY_API_KEY` | Search-only key baked into the client at build time |
+| `ALGOLIA_WRITE_API_KEY` | Admin/write key for index sync (server/build only; never expose) |
 
 Share the same Notion integration used by directory / greensoftware.foundation where possible; grant it access to the Champions DBs.
 
