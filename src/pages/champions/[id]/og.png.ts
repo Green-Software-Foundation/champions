@@ -13,6 +13,33 @@ interface Props {
   props: { champion: ChampionRecord };
 }
 
+function isSupportedImage(buf: ArrayBuffer): boolean {
+  const bytes = new Uint8Array(buf.slice(0, 4));
+  const isPng = bytes[0] === 0x89 && bytes[1] === 0x50;
+  const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
+  return isPng || isJpeg;
+}
+
+async function loadAvatar(github?: string): Promise<ArrayBuffer | null> {
+  if (!github) return null;
+  const urls = [
+    `https://avatars.githubusercontent.com/${encodeURIComponent(github)}?s=256`,
+    `https://github.com/${encodeURIComponent(github)}.png?size=256`,
+  ];
+
+  for (const url of urls) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const buf = await res.arrayBuffer();
+      if (buf.byteLength > 0 && isSupportedImage(buf)) return buf;
+    } catch {
+      // try next URL
+    }
+  }
+  return null;
+}
+
 export async function GET({ props }: Props) {
   const { champion } = props;
 
@@ -33,6 +60,27 @@ export async function GET({ props }: Props) {
       "node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff"
     )
   );
+
+  const avatar = await loadAvatar(champion?.social?.github);
+
+  const avatarNode = avatar
+    ? {
+        type: "img",
+        props: {
+          src: avatar,
+          width: 256,
+          height: 256,
+          tw: "w-64 h-64 rounded-full mb-4",
+        },
+      }
+    : {
+        type: "div",
+        props: {
+          tw: "w-64 h-64 rounded-full mb-4 bg-white bg-opacity-20 flex items-center justify-center text-white text-6xl font-bold",
+          children: (champion.firstName?.[0] || "?").toUpperCase(),
+        },
+      };
+
   // Astro doesn't support tsx endpoints so usign React-element objects
   const html = {
     type: "div",
@@ -43,6 +91,8 @@ export async function GET({ props }: Props) {
           type: "img",
           props: {
             src: background.buffer,
+            width: 1200,
+            height: 630,
             tw: "absolute w-full top-0 left-0",
           },
         },
@@ -56,15 +106,7 @@ export async function GET({ props }: Props) {
                 key: "title",
                 props: {
                   children: [
-                    {
-                      type: "img",
-                      props: {
-                        src: `https://github.com/${
-                          champion?.social?.github || "not-found"
-                        }.png`,
-                        tw: "w-64 h-64 rounded-full mb-4",
-                      },
-                    },
+                    avatarNode,
                     {
                       type: "h1",
                       props: {
