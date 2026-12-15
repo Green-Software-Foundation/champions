@@ -1,39 +1,25 @@
-name: Github Pages Astro CI
+# GitHub Pages deploy is retired. Production builds run on Netlify
+# (see netlify.toml and docs/netlify-migration.md).
+#
+# This workflow is kept disabled so accidental pushes do not publish
+# a stale Pages site after DNS cutover. Delete this file once Netlify
+# is confirmed as the only host for champions.greensoftware.foundation.
+
+name: Github Pages Astro CI (disabled)
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+    inputs:
+      confirm:
+        description: "Type enable-pages only if you intentionally need a Pages build"
+        required: true
 
 jobs:
-  build:
+  skipped:
+    if: github.event.inputs.confirm == 'enable-pages'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
     steps:
-      - name: Checkout your repository using git
-        uses: actions/checkout@v4
-      - name: Install, build, and upload your site
-        uses: withastro/action@v2
-      - name: Run Algolia script
-        run: node src/lib/algolia.js
-        env:
-          ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
-          ALGOLIA_SEARCH_ONLY_API_KEY: ${{ secrets.ALGOLIA_SEARCH_ONLY_API_KEY }}
-          ALGOLIA_WRITE_API_KEY: ${{ secrets.ALGOLIA_WRITE_API_KEY }}
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Notice
+        run: |
+          echo "Prefer Netlify (npm run build:full). See docs/netlify-migration.md"
+          exit 1

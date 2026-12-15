@@ -11,7 +11,20 @@ import {
 
 import ChampionsCatalog from "./ChampionsCatalog";
 
-const searchClient = algoliasearch("SWCMJQWWC9", "7177f1ae5c3725e4c33f26a69eeeaa90");
+// Injected at build time from ALGOLIA_APP_ID / ALGOLIA_SEARCH_ONLY_API_KEY (astro.config.mjs)
+const algoliaAppId = import.meta.env.ALGOLIA_APP_ID;
+const algoliaSearchKey = import.meta.env.ALGOLIA_SEARCH_ONLY_API_KEY;
+
+if (!algoliaAppId || !algoliaSearchKey) {
+    console.warn(
+        "ALGOLIA_APP_ID / ALGOLIA_SEARCH_ONLY_API_KEY not set — directory search will fail."
+    );
+}
+
+const searchClient = algoliasearch(
+    algoliaAppId || "",
+    algoliaSearchKey || ""
+);
 
 const refinements = [
     {

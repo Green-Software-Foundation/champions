@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build:full"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Deploy previews are enabled by default for PRs once the site is linked in Netlify.
+# Add a Build hook in Netlify and call it from a Notion automation when Status changes
+# so Approved/Hidden updates publish without a git push. See docs/netlify-migration.md.

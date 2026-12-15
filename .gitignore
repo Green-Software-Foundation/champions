@@ -17,6 +17,10 @@ pnpm-debug.log*
 .env
 .env.production
 
+# local Notion CSV exports (may contain private fields)
+*.csv
+reports/notion-yaml-diff.json
+
 # macOS-specific files
 .DS_Store
 **/.DS_Store
