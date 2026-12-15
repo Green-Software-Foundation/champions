@@ -11,7 +11,19 @@ import {
 
 import ChampionsCatalog from "./ChampionsCatalog";
 
-const searchClient = algoliasearch("SWCMJQWWC9", "7177f1ae5c3725e4c33f26a69eeeaa90");
+const algoliaAppId = import.meta.env.PUBLIC_ALGOLIA_APP_ID;
+const algoliaSearchKey = import.meta.env.PUBLIC_ALGOLIA_SEARCH_KEY;
+
+if (!algoliaAppId || !algoliaSearchKey) {
+    console.warn(
+        "PUBLIC_ALGOLIA_APP_ID / PUBLIC_ALGOLIA_SEARCH_KEY not set — directory search will fail."
+    );
+}
+
+const searchClient = algoliasearch(
+    algoliaAppId || "",
+    algoliaSearchKey || ""
+);
 
 const refinements = [
     {

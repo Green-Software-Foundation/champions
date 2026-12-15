@@ -5,8 +5,8 @@ import fs from "fs";
 import path from "path";
 import algoliasearch from "algoliasearch";
 
-const appId = process.env.ALGOLIA_APP_ID;
-const writeKey = process.env.ALGOLIA_WRITE_API_KEY;
+const appId = (process.env.ALGOLIA_APP_ID || "").trim();
+const writeKey = (process.env.ALGOLIA_WRITE_API_KEY || "").trim();
 
 if (!appId || !writeKey) {
   console.warn(
@@ -43,20 +43,40 @@ const data = champions
     type: c.type,
     social: c.social,
     activitiesCount: c.activities?.length || 0,
-    // Public activity facets for InstantSearch refinements (no private fields)
-    activities: (c.activities || []).map((a) => ({
-      contributionType: a.contributionType,
-      linkedGSFProject: a.linkedGSFProject,
-    })),
+    // Deduped facet pairs only — full activity lists blow Algolia's record size limit
+    activities: (() => {
+      const seen = new Set();
+      const pairs = [];
+      for (const a of c.activities || []) {
+        const contributionType = (a.contributionType || "").trim();
+        const linkedGSFProject = (a.linkedGSFProject || "").trim();
+        if (!contributionType && !linkedGSFProject) continue;
+        const key = `${contributionType}\0${linkedGSFProject}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        pairs.push({ contributionType, linkedGSFProject });
+      }
+      return pairs;
+    })(),
     image: `https://github.com/${c.social.github}.png`,
   }));
 
 const index = client.initIndex("Champions");
 
+const facetAttributes = [
+  "country",
+  "type",
+  "activities.contributionType",
+  "activities.linkedGSFProject",
+];
+
 index
-  .replaceAllObjects(data)
+  .setSettings({ attributesForFaceting: facetAttributes })
+  .then(() => index.replaceAllObjects(data))
   .then(() => {
-    console.log(`Algolia: imported ${data.length} champions`);
+    console.log(
+      `Algolia: imported ${data.length} champions into ${appId}/Champions (facets: ${facetAttributes.join(", ")})`
+    );
   })
   .catch((err) => {
     console.error(err);

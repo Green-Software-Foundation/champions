@@ -230,6 +230,19 @@ function mapActivity(page) {
     "Contribution Types",
     "Contribution Type",
   ]);
+  const subtype =
+    readString(p, [
+      "(Editable) Contribution Subtypes",
+      "Subtype",
+      "Contribution Subtype (from Contribution Subtypes)",
+    ]) || "";
+  // Notion often leaves Contribution Types empty and only fills subtype
+  // (e.g. "Speaking - Meetup Talk") — derive the facet prefix when needed.
+  const contributionType =
+    contributionTypes[0] ||
+    readString(p, ["Subtype"]) ||
+    (subtype.includes(" - ") ? subtype.split(" - ")[0].trim() : subtype) ||
+    "";
   const url =
     readString(p, ["Activity URL", "YouTube URL", "URL", "Link"]) ||
     propPlain(getProp(p, ["Link to GitHub Issue", "Open in Github (from Linked PR)"])) ||
@@ -237,16 +250,11 @@ function mapActivity(page) {
 
   return {
     github,
-    contributionType: contributionTypes[0] || readString(p, ["Subtype"]) || "",
+    contributionType,
     linkedGSFProject:
-      readString(p, ["GSF Project List", "Project Name", "GSF Projects Text"]) ||
+      readString(p, ["GSF Project List", "Project Name", "GSF Projects List"]) ||
       "",
-    subtype:
-      readString(p, [
-        "(Editable) Contribution Subtypes",
-        "Subtype",
-        "Contribution Subtype (from Contribution Subtypes)",
-      ]) || undefined,
+    subtype: subtype || undefined,
     dateFrom: readString(p, ["Activity Start Date", "Start Date"]) || undefined,
     dateTo: readString(p, ["Activity End Date", "End Date"]) || undefined,
     title: readString(p, ["Activity Name", "Title", "Name"]),
